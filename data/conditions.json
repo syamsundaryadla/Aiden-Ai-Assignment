@@ -1,0 +1,153 @@
+{
+  "_comment": "Mock knowledge base for HealthTrack AI. Probabilities are illustrative, NOT clinical data. Each condition lists P(symptom present | condition) used by ml/generate_dataset.py.",
+  "symptoms": {
+    "fever": {"label": "Fever", "synonyms": ["high temperature", "temperature", "pyrexia", "feverish", "high fever"]},
+    "chills": {"label": "Chills", "synonyms": ["shivering", "shivers", "rigors"]},
+    "fatigue": {"label": "Fatigue", "synonyms": ["tiredness", "tired", "exhaustion", "exhausted", "weakness", "lethargy", "low energy"]},
+    "headache": {"label": "Headache", "synonyms": ["head ache", "head pain", "head hurts"]},
+    "cough": {"label": "Cough", "synonyms": ["coughing", "dry cough", "wet cough"]},
+    "sore_throat": {"label": "Sore throat", "synonyms": ["throat pain", "scratchy throat", "painful throat"]},
+    "runny_nose": {"label": "Runny nose", "synonyms": ["running nose", "rhinorrhea", "nasal discharge"]},
+    "sneezing": {"label": "Sneezing", "synonyms": ["sneeze", "sneezes"]},
+    "nasal_congestion": {"label": "Nasal congestion", "synonyms": ["stuffy nose", "blocked nose", "congestion", "stuffed nose"]},
+    "shortness_of_breath": {"label": "Shortness of breath", "synonyms": ["breathlessness", "difficulty breathing", "short of breath", "breathing difficulty", "can't breathe"]},
+    "chest_pain": {"label": "Chest pain", "synonyms": ["chest tightness", "tight chest", "chest discomfort"]},
+    "wheezing": {"label": "Wheezing", "synonyms": ["wheeze", "whistling breath"]},
+    "loss_of_taste_smell": {"label": "Loss of taste or smell", "synonyms": ["loss of smell", "loss of taste", "anosmia", "can't smell", "can't taste"]},
+    "body_aches": {"label": "Body aches", "synonyms": ["muscle aches", "muscle pain", "body pain", "myalgia", "aches"]},
+    "nausea": {"label": "Nausea", "synonyms": ["nauseous", "feeling sick", "queasy"]},
+    "vomiting": {"label": "Vomiting", "synonyms": ["throwing up", "vomit", "puking"]},
+    "diarrhea": {"label": "Diarrhea", "synonyms": ["diarrhoea", "loose stools", "loose motion", "loose motions", "watery stool"]},
+    "abdominal_pain": {"label": "Abdominal pain", "synonyms": ["stomach ache", "stomach pain", "belly pain", "tummy ache", "stomachache", "cramps", "abdominal cramps"]},
+    "loss_of_appetite": {"label": "Loss of appetite", "synonyms": ["no appetite", "not hungry", "poor appetite"]},
+    "dizziness": {"label": "Dizziness", "synonyms": ["dizzy", "lightheaded", "light headed", "vertigo"]},
+    "sensitivity_to_light": {"label": "Sensitivity to light", "synonyms": ["light sensitivity", "photophobia"]},
+    "sensitivity_to_sound": {"label": "Sensitivity to sound", "synonyms": ["sound sensitivity", "phonophobia", "noise sensitivity"]},
+    "blurred_vision": {"label": "Blurred vision", "synonyms": ["blurry vision", "vision problems"]},
+    "itchy_eyes": {"label": "Itchy eyes", "synonyms": ["eye itching", "itching eyes"]},
+    "watery_eyes": {"label": "Watery eyes", "synonyms": ["teary eyes", "tearing eyes", "eyes watering"]},
+    "skin_rash": {"label": "Skin rash", "synonyms": ["rash", "red skin", "hives", "skin irritation"]},
+    "itching": {"label": "Itching", "synonyms": ["itchy skin", "itchiness", "pruritus", "itchy"]},
+    "joint_pain": {"label": "Joint pain", "synonyms": ["arthralgia", "painful joints", "aching joints"]},
+    "swelling": {"label": "Swelling", "synonyms": ["swollen", "inflammation", "puffiness"]},
+    "frequent_urination": {"label": "Frequent urination", "synonyms": ["urinating often", "peeing a lot", "polyuria"]},
+    "painful_urination": {"label": "Painful urination", "synonyms": ["burning urination", "burning when peeing", "dysuria", "pain when urinating"]},
+    "excessive_thirst": {"label": "Excessive thirst", "synonyms": ["very thirsty", "always thirsty", "polydipsia", "thirst"]},
+    "weight_loss": {"label": "Unexplained weight loss", "synonyms": ["losing weight", "weight loss"]},
+    "back_pain": {"label": "Back pain", "synonyms": ["backache", "lower back pain", "back ache"]},
+    "heartburn": {"label": "Heartburn", "synonyms": ["acid reflux", "acidity", "burning chest", "indigestion"]},
+    "bloating": {"label": "Bloating", "synonyms": ["bloated", "gas", "flatulence"]},
+    "constipation": {"label": "Constipation", "synonyms": ["constipated", "hard stools"]},
+    "palpitations": {"label": "Palpitations", "synonyms": ["racing heart", "heart racing", "pounding heart", "fast heartbeat"]},
+    "sweating": {"label": "Sweating", "synonyms": ["night sweats", "sweats", "excessive sweating"]},
+    "anxiety": {"label": "Anxiety", "synonyms": ["anxious", "nervousness", "worry", "panic"]},
+    "insomnia": {"label": "Insomnia", "synonyms": ["can't sleep", "trouble sleeping", "sleeplessness", "poor sleep"]},
+    "sinus_pressure": {"label": "Sinus pressure", "synonyms": ["facial pain", "facial pressure", "sinus pain"]},
+    "ear_pain": {"label": "Ear pain", "synonyms": ["earache", "ear ache", "sore ear"]},
+    "pale_skin": {"label": "Pale skin", "synonyms": ["pallor", "paleness", "pale"]},
+    "cold_hands_feet": {"label": "Cold hands and feet", "synonyms": ["cold hands", "cold feet"]},
+    "muscle_stiffness": {"label": "Muscle or joint stiffness", "synonyms": ["stiffness", "stiff muscles", "stiff joints", "stiff neck"]}
+  },
+  "conditions": [
+    {
+      "name": "Common Cold",
+      "description": "A mild viral infection of the nose and throat.",
+      "symptoms": {"runny_nose": 0.9, "sneezing": 0.85, "nasal_congestion": 0.8, "sore_throat": 0.7, "cough": 0.6, "fatigue": 0.4, "headache": 0.3, "fever": 0.2}
+    },
+    {
+      "name": "Influenza (Flu)",
+      "description": "A contagious respiratory illness caused by influenza viruses, usually with sudden onset.",
+      "symptoms": {"fever": 0.9, "body_aches": 0.85, "fatigue": 0.85, "chills": 0.75, "headache": 0.7, "cough": 0.7, "sore_throat": 0.5, "loss_of_appetite": 0.4, "runny_nose": 0.3}
+    },
+    {
+      "name": "COVID-19",
+      "description": "A respiratory illness caused by the SARS-CoV-2 virus.",
+      "symptoms": {"fatigue": 0.8, "fever": 0.75, "cough": 0.75, "loss_of_taste_smell": 0.6, "headache": 0.55, "body_aches": 0.5, "shortness_of_breath": 0.45, "sore_throat": 0.4, "diarrhea": 0.15}
+    },
+    {
+      "name": "Pneumonia",
+      "description": "An infection that inflames the air sacs in one or both lungs.",
+      "symptoms": {"cough": 0.85, "fever": 0.8, "shortness_of_breath": 0.7, "fatigue": 0.7, "chest_pain": 0.6, "chills": 0.6, "sweating": 0.35}
+    },
+    {
+      "name": "Seasonal Allergies",
+      "description": "An immune response to airborne allergens such as pollen or dust.",
+      "symptoms": {"sneezing": 0.9, "itchy_eyes": 0.85, "runny_nose": 0.85, "watery_eyes": 0.8, "nasal_congestion": 0.6, "itching": 0.3, "cough": 0.25, "fatigue": 0.2}
+    },
+    {
+      "name": "Sinusitis",
+      "description": "Inflammation of the sinuses, often following a cold.",
+      "symptoms": {"sinus_pressure": 0.9, "nasal_congestion": 0.85, "headache": 0.6, "runny_nose": 0.5, "cough": 0.35, "fatigue": 0.35, "fever": 0.3, "ear_pain": 0.15}
+    },
+    {
+      "name": "Asthma",
+      "description": "A chronic condition in which the airways narrow and swell.",
+      "symptoms": {"shortness_of_breath": 0.9, "wheezing": 0.85, "cough": 0.7, "chest_pain": 0.5, "fatigue": 0.2, "insomnia": 0.15}
+    },
+    {
+      "name": "Migraine",
+      "description": "A neurological condition causing intense, often one-sided headaches.",
+      "symptoms": {"headache": 0.95, "sensitivity_to_light": 0.8, "sensitivity_to_sound": 0.7, "nausea": 0.65, "blurred_vision": 0.35, "dizziness": 0.35, "vomiting": 0.3}
+    },
+    {
+      "name": "Tension Headache",
+      "description": "A common headache often linked to stress and muscle tension.",
+      "symptoms": {"headache": 0.95, "muscle_stiffness": 0.6, "fatigue": 0.4, "anxiety": 0.35, "insomnia": 0.3, "sensitivity_to_light": 0.15}
+    },
+    {
+      "name": "Gastroenteritis",
+      "description": "Inflammation of the stomach and intestines, often viral (\"stomach flu\").",
+      "symptoms": {"diarrhea": 0.9, "nausea": 0.8, "abdominal_pain": 0.75, "vomiting": 0.7, "loss_of_appetite": 0.6, "fever": 0.4, "fatigue": 0.4, "body_aches": 0.2}
+    },
+    {
+      "name": "Food Poisoning",
+      "description": "Illness caused by eating contaminated food.",
+      "symptoms": {"nausea": 0.85, "vomiting": 0.8, "diarrhea": 0.8, "abdominal_pain": 0.7, "fever": 0.3, "sweating": 0.25, "chills": 0.2}
+    },
+    {
+      "name": "Irritable Bowel Syndrome",
+      "description": "A chronic disorder affecting the large intestine.",
+      "symptoms": {"abdominal_pain": 0.85, "bloating": 0.8, "constipation": 0.6, "diarrhea": 0.55, "nausea": 0.2, "fatigue": 0.2}
+    },
+    {
+      "name": "Acid Reflux (GERD)",
+      "description": "Stomach acid frequently flowing back into the oesophagus.",
+      "symptoms": {"heartburn": 0.9, "chest_pain": 0.45, "bloating": 0.4, "sore_throat": 0.3, "cough": 0.3, "nausea": 0.3}
+    },
+    {
+      "name": "Urinary Tract Infection",
+      "description": "An infection in any part of the urinary system.",
+      "symptoms": {"painful_urination": 0.9, "frequent_urination": 0.85, "abdominal_pain": 0.5, "back_pain": 0.35, "fever": 0.3, "chills": 0.15}
+    },
+    {
+      "name": "Type 2 Diabetes",
+      "description": "A chronic condition affecting how the body regulates blood sugar.",
+      "symptoms": {"excessive_thirst": 0.85, "frequent_urination": 0.85, "fatigue": 0.7, "blurred_vision": 0.5, "weight_loss": 0.4}
+    },
+    {
+      "name": "Anxiety Disorder",
+      "description": "Persistent, excessive worry that interferes with daily activities.",
+      "symptoms": {"anxiety": 0.9, "palpitations": 0.7, "insomnia": 0.6, "sweating": 0.55, "dizziness": 0.4, "fatigue": 0.4, "shortness_of_breath": 0.35, "chest_pain": 0.2}
+    },
+    {
+      "name": "Iron-Deficiency Anemia",
+      "description": "A shortage of healthy red blood cells due to low iron.",
+      "symptoms": {"fatigue": 0.9, "pale_skin": 0.75, "dizziness": 0.6, "cold_hands_feet": 0.55, "shortness_of_breath": 0.45, "headache": 0.35, "palpitations": 0.3}
+    },
+    {
+      "name": "Arthritis",
+      "description": "Inflammation of one or more joints causing pain and stiffness.",
+      "symptoms": {"joint_pain": 0.95, "muscle_stiffness": 0.8, "swelling": 0.7, "fatigue": 0.45, "fever": 0.1}
+    },
+    {
+      "name": "Ear Infection",
+      "description": "An infection of the middle ear, common after colds.",
+      "symptoms": {"ear_pain": 0.95, "fever": 0.45, "headache": 0.3, "sore_throat": 0.25, "dizziness": 0.2}
+    },
+    {
+      "name": "Contact Dermatitis",
+      "description": "A red, itchy rash caused by contact with an irritant or allergen.",
+      "symptoms": {"skin_rash": 0.9, "itching": 0.9, "swelling": 0.3}
+    }
+  ]
+}
