@@ -137,7 +137,8 @@ def main() -> None:
         "held_out_test": test_metrics,
         "held_out_per_class_f1": per_class_f1,
     }
-    config.METRICS_PATH.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    with open(config.METRICS_PATH, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(metrics, indent=2) + "\n")
     print(f"Saved model to {config.MODEL_PATH} and metrics to {config.METRICS_PATH}")
 
 

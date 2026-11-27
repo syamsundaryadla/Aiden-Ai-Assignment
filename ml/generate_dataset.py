@@ -58,7 +58,7 @@ def generate_records(
 def write_csv(records: list[tuple[list[str], str]], path=config.DATASET_PATH) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        writer = csv.writer(fh)
+        writer = csv.writer(fh, lineterminator="\n")  # LF on every OS: reproducible file bytes
         writer.writerow(["symptoms", "condition"])
         for symptoms, condition in records:
             writer.writerow([";".join(symptoms), condition])
