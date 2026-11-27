@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Check your symptoms{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>What symptoms are you experiencing?</h1>
+  <p class="lead">
+    Add each symptom in your own words, e.g. <em>fever</em>, <em>sore throat</em> or <em>tummy ache</em>.
+    Press <kbd>Enter</kbd> or a comma after each one.
+  </p>
+
+  {# novalidate: we show our own message instead of the browser's default bubble #}
+  <form id="symptom-form" method="post" action="{{ url_for('main.predict_page') }}" novalidate>
+    <label for="symptom-input" class="field-label">Symptoms</label>
+    <div class="chip-field" id="chip-field">
+      <ul class="chips" id="chip-list" aria-live="polite"></ul>
+      <input id="symptom-input" name="symptoms_text" type="text" list="symptom-suggestions"
+             autocomplete="off" maxlength="600" value="{{ entered or '' }}"
+             placeholder="Type a symptom…"
+             aria-describedby="symptom-help{% if error %} form-error{% endif %}">
+    </div>
+    <datalist id="symptom-suggestions">
+      {% for label in suggestions %}<option value="{{ label }}">{% endfor %}
+    </datalist>
+    <p id="symptom-help" class="help">Separate multiple symptoms with commas. Up to 20 symptoms.</p>
+
+    <div id="form-error" class="alert alert-error" role="alert" {% if not error %}hidden{% endif %}>
+      <strong id="form-error-message">{{ error or '' }}</strong>
+      {% if error_detail %}<span class="alert-detail">{{ error_detail }}</span>{% endif %}
+    </div>
+
+    <div class="quick-add" aria-label="Common symptoms">
+      <span class="quick-add-label">Common:</span>
+      {% for s in ['Fever', 'Cough', 'Headache', 'Fatigue', 'Sore throat', 'Nausea', 'Runny nose', 'Body aches'] %}
+        <button type="button" class="quick-chip" data-symptom="{{ s }}">+ {{ s }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" id="submit-btn">Check symptoms</button>
+      <button type="button" class="btn btn-ghost" id="clear-btn">Clear</button>
+    </div>
+  </form>
+</section>
+
+<section class="how-it-works">
+  <h2>How it works</h2>
+  <ol>
+    <li>Your words are matched to 46 known symptoms (synonyms and small typos are understood).</li>
+    <li>A Naive Bayes model trained on a mock dataset of 20 conditions estimates how likely each condition is.</li>
+    <li>You see the top 5 conditions with confidence scores, and can save the result to share with your doctor.</li>
+  </ol>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/symptom-input.js') }}" defer></script>
+{% endblock %}

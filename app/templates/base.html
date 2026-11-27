@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HealthTrack AI{% endblock %} · HealthTrack AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <span class="brand-mark" aria-hidden="true">+</span>
+      <span>HealthTrack <strong>AI</strong></span>
+    </a>
+    <span class="tagline">Understand your symptoms before you see a doctor</span>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      <strong>Not medical advice.</strong> HealthTrack AI is a demo trained on a mock dataset.
+      Its suggestions are not a diagnosis. Always consult a qualified healthcare provider,
+      and call your local emergency number if you have severe or worsening symptoms.
+    </p>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

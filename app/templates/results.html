@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{% if saved %}Saved results{% else %}Your results{% endif %}{% endblock %}
+{% macro pct(value) -%}
+  {%- if value < 0.001 -%}&lt;0.1%{%- else -%}{{ "%.1f"|format(value * 100) }}%{%- endif -%}
+{%- endmacro %}
+{% block content %}
+
+{% if saved %}
+<div class="alert alert-success" role="status">
+  <strong>Results saved.</strong>
+  Saved on <time datetime="{{ saved.created_at }}">{{ saved.created_at.replace('T', ' ').replace('+00:00', ' UTC') }}</time>.
+  Bookmark this page or copy the link to share it with your healthcare provider.
+  <div class="saved-actions">
+    <button type="button" class="btn btn-small" id="copy-link-btn">Copy link</button>
+    <a class="btn btn-small btn-ghost" href="{{ url_for('main.api_get_saved', result_id=saved.id) }}"
+       download="healthtrack-result-{{ saved.id[:8] }}.json">Download JSON</a>
+    <span id="copy-status" class="copy-status" aria-live="polite"></span>
+  </div>
+</div>
+{% endif %}
+
+{% if result.urgent %}
+<div class="alert alert-urgent" role="alert">
+  <strong>Some of your symptoms can be serious.</strong>
+  Chest pain or difficulty breathing should be checked by a doctor promptly.
+  If they are severe or sudden, call your local emergency number now.
+</div>
+{% endif %}
+
+<section class="card">
+  <h1>Potential conditions</h1>
+
+  <div class="symptom-summary">
+    <span class="summary-label">Based on:</span>
+    <ul class="chips chips-static">
+      {% for s in result.recognised %}<li class="chip">{{ s.label }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% if result.unrecognised %}
+  <p class="note">
+    We didn't recognise and ignored: <em>{{ result.unrecognised|join(', ') }}</em>.
+  </p>
+  {% endif %}
+
+  {% set top = result.predictions[0].confidence %}
+  {% if top < 0.4 %}
+  <p class="note">
+    The model isn't very confident: your symptoms match several conditions.
+    Adding more symptoms may help.
+  </p>
+  {% endif %}
+
+  <ol class="predictions">
+    {% for p in result.predictions %}
+    <li class="prediction{% if loop.first %} prediction-top{% endif %}">
+      <div class="prediction-head">
+        <span class="rank">{{ loop.index }}</span>
+        <h2 class="condition">{{ p.condition }}</h2>
+        <span class="confidence">{{ pct(p.confidence) }}</span>
+      </div>
+      <progress class="confidence-bar" max="1" value="{{ p.confidence }}"
+                aria-label="{{ p.condition }} confidence {{ pct(p.confidence) }}">{{ pct(p.confidence) }}</progress>
+      <p class="description">{{ p.description }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+
+  <p class="fine-print">
+    Confidence = the model's estimated probability for each condition among the 20 it knows,
+    learned from mock data. It is not a clinical likelihood or a diagnosis.
+  </p>
+
+  <div class="actions">
+    {% if not saved %}
+    <form method="post" action="{{ url_for('main.save_page') }}">
+      {% for s in result.recognised %}<input type="hidden" name="symptoms" value="{{ s.id }}">{% endfor %}
+      <button type="submit" class="btn btn-primary">Save results</button>
+    </form>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('main.index') }}">Check other symptoms</a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if saved %}<script src="{{ url_for('static', filename='js/results.js') }}" defer></script>{% endif %}
+{% endblock %}
