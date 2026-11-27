@@ -33,7 +33,7 @@ can save results and open them later through a shareable link.
 
 ## Quick start
 
-Requires **Python 3.10+** (developed on 3.11).
+Requires **Python 3.10, 3.11 or 3.12** (developed on 3.11). The pinned `numpy==1.26.4` has no wheels for Python 3.13+, and the pins are kept exact because the saved model is a scikit-learn pickle.
 
 ```bash
 git clone <this-repo-url> healthtrack-ai
