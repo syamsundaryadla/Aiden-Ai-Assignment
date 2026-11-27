@@ -21,14 +21,14 @@ class Symptom:
     synonyms: tuple[str, ...]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Condition:
     name: str
     description: str
     profile: dict[str, float]  # symptom id -> P(symptom | condition)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)  # identity hash: lets it key caches
 class KnowledgeBase:
     symptoms: dict[str, Symptom]
     conditions: tuple[Condition, ...]
