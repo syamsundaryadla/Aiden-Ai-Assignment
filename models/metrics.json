@@ -1,0 +1,55 @@
+{
+  "dataset": {
+    "records": 5000,
+    "conditions": 20,
+    "symptoms": 46,
+    "train_size": 4000,
+    "test_size": 1000
+  },
+  "cross_validation_5fold": {
+    "bernoulli_naive_bayes": {
+      "accuracy": 0.9377,
+      "top3_accuracy": 0.989,
+      "log_loss": 0.1775
+    },
+    "logistic_regression": {
+      "accuracy": 0.9315,
+      "top3_accuracy": 0.9863,
+      "log_loss": 0.2248
+    },
+    "random_forest": {
+      "accuracy": 0.9238,
+      "top3_accuracy": 0.982,
+      "log_loss": 0.4474
+    }
+  },
+  "selected_model": "bernoulli_naive_bayes",
+  "selection_criterion": "lowest cross-validated log loss",
+  "held_out_test": {
+    "accuracy": 0.937,
+    "top3_accuracy": 0.992,
+    "log_loss": 0.2002
+  },
+  "held_out_per_class_f1": {
+    "Acid Reflux (GERD)": 0.9901,
+    "Anxiety Disorder": 0.9796,
+    "Arthritis": 0.9592,
+    "Asthma": 0.9703,
+    "COVID-19": 0.9278,
+    "Common Cold": 0.9109,
+    "Contact Dermatitis": 0.9691,
+    "Ear Infection": 0.9388,
+    "Food Poisoning": 0.8545,
+    "Gastroenteritis": 0.8571,
+    "Influenza (Flu)": 0.8866,
+    "Iron-Deficiency Anemia": 0.94,
+    "Irritable Bowel Syndrome": 0.9592,
+    "Migraine": 0.96,
+    "Pneumonia": 0.9293,
+    "Seasonal Allergies": 0.9495,
+    "Sinusitis": 0.9505,
+    "Tension Headache": 0.9038,
+    "Type 2 Diabetes": 0.9505,
+    "Urinary Tract Infection": 0.9608
+  }
+}
