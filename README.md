@@ -44,23 +44,25 @@ python -m venv .venv
 # macOS / Linux:         source .venv/bin/activate
 
 pip install -r requirements.txt
+python -m ml.train      # trains the model (~10 s), writes models/symptom_model.joblib
 python run.py
 ```
 
 Then open **http://127.0.0.1:5000**.
 
-The trained model (`models/symptom_model.joblib`, 18 KB) and the dataset are
-committed, so the app runs straight after cloning. To rebuild them from scratch:
+The trained model is a build artifact, so it is git-ignored and produced by
+`python -m ml.train`. If you skip that step, the app still starts but answers
+"Unable to predict conditions at this time". The mock dataset is committed so
+reviewers can inspect it. It is deterministic and can be regenerated with:
 
 ```bash
-python -m ml.generate_dataset   # writes data/mock_symptom_dataset.csv
-python -m ml.train              # compares models, writes models/symptom_model.joblib + metrics.json
+python -m ml.generate_dataset   # writes data/mock_symptom_dataset.csv (seed 42)
 ```
 
 Run the tests:
 
 ```bash
-python -m pytest
+python -m pytest   # trains the model first if it is missing
 ```
 
 Saved results go to a SQLite file at `instance/healthtrack.sqlite3`, which is
@@ -195,7 +197,7 @@ healthtrack-ai/
 │   ├── generate_dataset.py # knowledge base -> noisy synthetic records
 │   └── train.py            # CV model comparison, evaluation, save artifact + metrics
 ├── models/
-│   ├── symptom_model.joblib
+│   ├── symptom_model.joblib  # git-ignored, created by ml/train.py
 │   └── metrics.json
 ├── app/
 │   ├── __init__.py         # Flask app factory, model loading, security headers
@@ -319,8 +321,9 @@ details are leaked.
   forged results under the app's name.
 - **SQLite + random UUID links.** No accounts or personal data are needed. A
   128-bit random id makes saved links unguessable.
-- **Committed model artifact.** It's 18 KB and makes a fresh clone runnable
-  immediately. Scikit-learn is pinned (`1.5.2`), because joblib pickles aren't
+- **Model is built, not committed.** The `.joblib` file is a build artifact, so
+  it's git-ignored and reproduced by `python -m ml.train` (deterministic, seed 42).
+  Scikit-learn is pinned (`1.5.2`), because joblib pickles aren't
   portable across versions, and the artifact records the version it was built
   with.
 
@@ -354,7 +357,7 @@ python -m pytest        # 54 tests, ~5 s
 | `test_predictor.py` | top-5 sorted probabilities in [0, 1]; ≥3 results even for a single weak symptom; classic presentations rank first; crashing or NaN model → `PredictionError`; vocabulary mismatch is rejected |
 | `test_api.py` | every acceptance-criteria message and status code over JSON; missing and crashing model; save/fetch round trip; forged predictions ignored; 404 / 413; security headers |
 | `test_pages.py` | the same flows through the HTML pages: empty form error, ≥3 scores on the results page, unable message, save → redirect → saved page, XSS escaping |
-| `test_ml_pipeline.py` | generator is deterministic and valid; multi-hot encoding; committed dataset/model/metrics are consistent with the knowledge base |
+| `test_ml_pipeline.py` | generator is deterministic and valid; multi-hot encoding; committed dataset, trained model and metrics are consistent with the knowledge base |
 
 The "unable to predict" path is tested in three separate ways: unrecognised
 input, a missing model file (`MODEL_PATH` pointed at a non-existent file), and a

@@ -15,3 +15,6 @@ instance/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Trained model: a build artifact, produced by `python -m ml.train`
+models/*.joblib

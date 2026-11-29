@@ -1,6 +1,14 @@
 import pytest
 
+import config as app_config
 from app import create_app
+
+
+def pytest_configure(config):
+    """The trained model is not committed (it's a build artifact): train it once if missing."""
+    if not app_config.MODEL_PATH.exists():
+        from ml.train import main as train
+        train()
 
 
 class BrokenModel:
