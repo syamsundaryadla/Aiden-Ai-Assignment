@@ -17,8 +17,8 @@ on a mock dataset. Results can be saved and opened later with a link.
 Needs **Python 3.10–3.12**.
 
 ```bash
-git clone <this-repo-url> healthtrack-ai
-cd healthtrack-ai
+git clone https://github.com/syamsundaryadla/Aiden-Ai-Assignment.git
+cd Aiden-Ai-Assignment
 pip install -r requirements.txt
 
 python -m ml.train     # train the model (about 10 seconds)
