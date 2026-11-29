@@ -1,61 +1,41 @@
-"""Parsing, validation and normalisation of free-text symptom input.
+"""Validation and normalisation of free-text symptom input.
 
-Users type symptoms in their own words ("tummy ache", "feverr"), so each term is
-mapped to a canonical symptom id in three steps:
-  1. exact match against the id, label or any synonym (case/space-insensitive);
-  2. fuzzy match (difflib) with a strict cutoff to absorb small typos;
-  3. otherwise the term is reported back as unrecognised. Gibberish is never
-     silently mapped to a symptom.
+Each term the user types is mapped to a canonical symptom id:
+  1. exact match against an id, label or synonym ("tummy ache" -> abdominal_pain);
+  2. otherwise a strict fuzzy match to absorb small typos ("feverr" -> fever);
+  3. otherwise it is reported back as unrecognised. Gibberish is never guessed.
 """
 from __future__ import annotations
 
 import difflib
 import re
-from dataclasses import dataclass
-from functools import lru_cache
-from typing import Iterable
 
 import config
 from app.errors import EMPTY_INPUT_MESSAGE, ValidationError
-from app.knowledge import KnowledgeBase
+from app.knowledge import KnowledgeBase, normalise
 
 FUZZY_CUTOFF = 0.8  # high on purpose: better to say "not recognised" than guess wrong
-_WHITESPACE = re.compile(r"\s+")
-_SPLIT = re.compile(r"[,;\n]")
-
-
-def _normalise(text: str) -> str:
-    return _WHITESPACE.sub(" ", text.replace("_", " ").replace("-", " ")).strip().lower()
 
 
 def parse_symptom_input(raw: object) -> list[str]:
-    """Validate raw user input and return a de-duplicated list of terms.
+    """Return a de-duplicated list of normalised terms, or raise ValidationError.
 
-    Accepts a list of strings or a single comma/semicolon/newline separated
-    string. Raises ValidationError with a user-facing message.
+    Accepts a comma/semicolon/newline separated string or a list of strings.
     """
     if raw is None:
-        items: list = []
+        raw = []
     elif isinstance(raw, str):
-        items = [raw]
-    elif isinstance(raw, (list, tuple)):
-        items = list(raw)
-    else:
-        raise ValidationError("Symptoms must be a list of text values")
+        raw = [raw]
+    if not isinstance(raw, (list, tuple)) or not all(isinstance(item, str) for item in raw):
+        raise ValidationError("Symptoms must be text")
 
     terms: list[str] = []
-    for item in items:
-        if not isinstance(item, str):
-            raise ValidationError("Symptoms must be a list of text values")
-        for part in _SPLIT.split(item):
-            term = _normalise(part)
-            if not term:
-                continue
+    for item in raw:
+        for part in re.split(r"[,;\n]", item):
+            term = normalise(part)
             if len(term) > config.MAX_SYMPTOM_LENGTH:
-                raise ValidationError(
-                    f"Each symptom must be at most {config.MAX_SYMPTOM_LENGTH} characters"
-                )
-            if term not in terms:
+                raise ValidationError(f"Each symptom must be at most {config.MAX_SYMPTOM_LENGTH} characters")
+            if term and term not in terms:
                 terms.append(term)
 
     if not terms:
@@ -65,35 +45,18 @@ def parse_symptom_input(raw: object) -> list[str]:
     return terms
 
 
-@dataclass(frozen=True)
-class MatchResult:
-    recognised: list[str]  # canonical symptom ids, in input order, unique
-    unrecognised: list[str]  # original terms we could not map
-
-
-@lru_cache(maxsize=4)
-def _lookup_table(kb: KnowledgeBase) -> dict[str, str]:
-    """Map every normalised alias (id, label, synonyms) to its symptom id."""
-    table: dict[str, str] = {}
-    for sid, symptom in kb.symptoms.items():
-        for alias in (sid, symptom.label, *symptom.synonyms):
-            table.setdefault(_normalise(alias), sid)
-    return table
-
-
-def match_symptoms(terms: Iterable[str], kb: KnowledgeBase) -> MatchResult:
-    table = _lookup_table(kb)
-    aliases = list(table)
+def match_symptoms(terms: list[str], kb: KnowledgeBase) -> tuple[list[str], list[str]]:
+    """Split terms into (recognised symptom ids, unrecognised terms)."""
     recognised: list[str] = []
     unrecognised: list[str] = []
     for term in terms:
-        key = _normalise(term)
-        sid = table.get(key)
+        key = normalise(term)
+        sid = kb.aliases.get(key)
         if sid is None:
-            close = difflib.get_close_matches(key, aliases, n=1, cutoff=FUZZY_CUTOFF)
-            sid = table[close[0]] if close else None
+            close = difflib.get_close_matches(key, kb.aliases, n=1, cutoff=FUZZY_CUTOFF)
+            sid = kb.aliases[close[0]] if close else None
         if sid is None:
             unrecognised.append(term)
         elif sid not in recognised:
             recognised.append(sid)
-    return MatchResult(recognised=recognised, unrecognised=unrecognised)
+    return recognised, unrecognised

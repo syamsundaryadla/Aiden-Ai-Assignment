@@ -1,8 +1,7 @@
-"""Loading and validation of the mock medical knowledge base (data/conditions.json).
+"""Loads and validates the mock medical knowledge base (data/conditions.json).
 
-The knowledge base is the single source of truth for:
-  * the symptom vocabulary (canonical ids, display labels, synonyms), and
-  * the per-condition symptom profiles used to generate the mock dataset.
+It is the single source of truth for the symptom vocabulary (labels and
+synonyms) and for the condition profiles used to generate the mock dataset.
 """
 from __future__ import annotations
 
@@ -14,59 +13,51 @@ from pathlib import Path
 import config
 
 
+def normalise(text: str) -> str:
+    """Lower-case, treat '_' and '-' as spaces, collapse whitespace."""
+    return " ".join(text.replace("_", " ").replace("-", " ").lower().split())
+
+
 @dataclass(frozen=True)
-class Symptom:
-    id: str
-    label: str
-    synonyms: tuple[str, ...]
-
-
-@dataclass(frozen=True, eq=False)
 class Condition:
     name: str
     description: str
     profile: dict[str, float]  # symptom id -> P(symptom | condition)
 
 
-@dataclass(frozen=True, eq=False)  # identity hash: lets it key caches
+@dataclass(frozen=True)
 class KnowledgeBase:
-    symptoms: dict[str, Symptom]
-    conditions: tuple[Condition, ...]
+    labels: dict[str, str]  # symptom id -> display label
+    aliases: dict[str, str]  # normalised id/label/synonym -> symptom id
+    conditions: dict[str, Condition]  # name -> condition
 
     @property
     def symptom_ids(self) -> list[str]:
-        """Symptom ids in a stable order; this order defines the model's feature columns."""
-        return sorted(self.symptoms)
-
-    def condition(self, name: str) -> Condition | None:
-        return next((c for c in self.conditions if c.name == name), None)
+        """Sorted symptom ids; this order defines the model's feature columns."""
+        return sorted(self.labels)
 
 
 def load_knowledge_base(path: Path = config.CONDITIONS_PATH) -> KnowledgeBase:
-    """Parse and validate the knowledge base JSON file.
-
-    Raises ValueError if a condition references an unknown symptom or has an
-    out-of-range probability, so data mistakes fail loudly at build time.
-    """
+    """Parse the JSON file, failing loudly on unknown symptoms or bad probabilities."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
 
-    symptoms = {
-        sid: Symptom(id=sid, label=spec["label"], synonyms=tuple(spec.get("synonyms", [])))
-        for sid, spec in raw["symptoms"].items()
-    }
+    labels, aliases = {}, {}
+    for sid, spec in raw["symptoms"].items():
+        labels[sid] = spec["label"]
+        for alias in (sid, spec["label"], *spec.get("synonyms", [])):
+            aliases.setdefault(normalise(alias), sid)
 
-    conditions = []
+    conditions = {}
     for spec in raw["conditions"]:
-        profile = dict(spec["symptoms"])
-        unknown = set(profile) - set(symptoms)
+        profile = spec["symptoms"]
+        unknown = set(profile) - set(labels)
         if unknown:
-            raise ValueError(f"Condition {spec['name']!r} references unknown symptoms: {sorted(unknown)}")
-        bad = {s: p for s, p in profile.items() if not 0.0 < p <= 1.0}
-        if bad:
-            raise ValueError(f"Condition {spec['name']!r} has invalid probabilities: {bad}")
-        conditions.append(Condition(name=spec["name"], description=spec["description"], profile=profile))
+            raise ValueError(f"{spec['name']!r} references unknown symptoms: {sorted(unknown)}")
+        if not all(0.0 < p <= 1.0 for p in profile.values()):
+            raise ValueError(f"{spec['name']!r} has a probability outside (0, 1]")
+        conditions[spec["name"]] = Condition(spec["name"], spec["description"], profile)
 
-    return KnowledgeBase(symptoms=symptoms, conditions=tuple(conditions))
+    return KnowledgeBase(labels=labels, aliases=aliases, conditions=conditions)
 
 
 @lru_cache(maxsize=1)

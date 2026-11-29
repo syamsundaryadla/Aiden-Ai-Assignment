@@ -36,18 +36,18 @@ def test_rejects_too_many_symptoms():
 
 def test_matches_ids_labels_synonyms_and_typos():
     kb = get_knowledge_base()
-    result = match_symptoms(["sore_throat", "Runny nose", "tummy ache", "feverr", "throwing up"], kb)
-    assert result.recognised == ["sore_throat", "runny_nose", "abdominal_pain", "fever", "vomiting"]
-    assert result.unrecognised == []
+    recognised, unrecognised = match_symptoms(["sore_throat", "Runny nose", "tummy ache", "feverr", "throwing up"], kb)
+    assert recognised == ["sore_throat", "runny_nose", "abdominal_pain", "fever", "vomiting"]
+    assert unrecognised == []
 
 
 def test_gibberish_is_not_force_matched():
     kb = get_knowledge_base()
-    result = match_symptoms(["asdfgh", "fever", "purple elephant"], kb)
-    assert result.recognised == ["fever"]
-    assert result.unrecognised == ["asdfgh", "purple elephant"]
+    recognised, unrecognised = match_symptoms(["asdfgh", "fever", "purple elephant"], kb)
+    assert recognised == ["fever"]
+    assert unrecognised == ["asdfgh", "purple elephant"]
 
 
 def test_synonyms_of_same_symptom_collapse():
     kb = get_knowledge_base()
-    assert match_symptoms(["fever", "high temperature"], kb).recognised == ["fever"]
+    assert match_symptoms(["fever", "high temperature"], kb)[0] == ["fever"]

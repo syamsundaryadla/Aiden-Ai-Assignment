@@ -9,12 +9,10 @@
 <div class="alert alert-success" role="status">
   <strong>Results saved.</strong>
   Saved on <time datetime="{{ saved.created_at }}">{{ saved.created_at.replace('T', ' ').replace('+00:00', ' UTC') }}</time>.
-  Bookmark this page or copy the link to share it with your healthcare provider.
+  Bookmark this page or copy its address to share it with your healthcare provider.
   <div class="saved-actions">
-    <button type="button" class="btn btn-small" id="copy-link-btn">Copy link</button>
-    <a class="btn btn-small btn-ghost" href="{{ url_for('main.api_get_saved', result_id=saved.id) }}"
+    <a class="btn btn-small" href="{{ url_for('main.api_get_saved', result_id=saved.id) }}"
        download="healthtrack-result-{{ saved.id[:8] }}.json">Download JSON</a>
-    <span id="copy-status" class="copy-status" aria-live="polite"></span>
   </div>
 </div>
 {% endif %}
@@ -32,7 +30,7 @@
 
   <div class="symptom-summary">
     <span class="summary-label">Based on:</span>
-    <ul class="chips chips-static">
+    <ul class="chips">
       {% for s in result.recognised %}<li class="chip">{{ s.label }}</li>{% endfor %}
     </ul>
   </div>
@@ -73,14 +71,11 @@
   <div class="actions">
     {% if not saved %}
     <form method="post" action="{{ url_for('main.save_page') }}">
-      {% for s in result.recognised %}<input type="hidden" name="symptoms" value="{{ s.id }}">{% endfor %}
+      <input type="hidden" name="symptoms" value="{{ result.recognised|map(attribute='id')|join(',') }}">
       <button type="submit" class="btn btn-primary">Save results</button>
     </form>
     {% endif %}
     <a class="btn btn-ghost" href="{{ url_for('main.index') }}">Check other symptoms</a>
   </div>
 </section>
-{% endblock %}
-{% block scripts %}
-{% if saved %}<script src="{{ url_for('static', filename='js/results.js') }}" defer></script>{% endif %}
 {% endblock %}

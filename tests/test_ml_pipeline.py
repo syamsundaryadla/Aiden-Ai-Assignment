@@ -27,7 +27,7 @@ def test_encode_produces_multi_hot_rows():
 def test_committed_dataset_matches_knowledge_base():
     records, labels = load_dataset()
     kb = get_knowledge_base()
-    assert set(labels) == {c.name for c in kb.conditions}
+    assert set(labels) == set(kb.conditions)
     assert all(set(r) <= set(kb.symptom_ids) for r in records)
 
 

@@ -3,6 +3,19 @@ import pytest
 from app import create_app
 
 
+class BrokenModel:
+    """Stands in for a model that crashes at prediction time."""
+    classes_ = ["A", "B", "C"]
+
+    def predict_proba(self, X):
+        raise RuntimeError("simulated model failure")
+
+
+@pytest.fixture
+def broken_model():
+    return BrokenModel()
+
+
 @pytest.fixture
 def app(tmp_path):
     return create_app({"TESTING": True, "DATABASE": tmp_path / "test.sqlite3"})
@@ -23,15 +36,7 @@ def app_without_model(tmp_path):
     })
 
 
-class BrokenModel:
-    """Stands in for a model that crashes at prediction time."""
-    classes_ = ["A", "B", "C"]
-
-    def predict_proba(self, X):
-        raise RuntimeError("simulated model failure")
-
-
 @pytest.fixture
-def broken_client(app):
-    app.extensions["predictor"].model = BrokenModel()
+def broken_client(app, broken_model):
+    app.extensions["predictor"].model = broken_model
     return app.test_client()

@@ -5,7 +5,6 @@ import config
 from app.errors import UNABLE_TO_PREDICT_MESSAGE, PredictionError
 from app.knowledge import get_knowledge_base
 from app.predictor import SymptomPredictor
-from tests.conftest import BrokenModel
 
 
 @pytest.fixture(scope="module")
@@ -42,8 +41,8 @@ def test_no_known_symptoms_raises_unable(predictor):
     assert exc.value.message == UNABLE_TO_PREDICT_MESSAGE
 
 
-def test_model_exception_becomes_prediction_error(predictor):
-    broken = SymptomPredictor(BrokenModel(), predictor.symptom_ids)
+def test_model_exception_becomes_prediction_error(predictor, broken_model):
+    broken = SymptomPredictor(broken_model, predictor.symptom_ids)
     with pytest.raises(PredictionError) as exc:
         broken.predict(["fever"])
     assert str(exc.value) == UNABLE_TO_PREDICT_MESSAGE

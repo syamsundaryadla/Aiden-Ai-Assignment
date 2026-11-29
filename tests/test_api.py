@@ -73,6 +73,7 @@ def test_save_and_fetch_round_trip(client):
     assert res.status_code == 201
     saved = res.get_json()
     assert len(saved["id"]) == 32
+    assert saved["url"] == f"/results/{saved['id']}"
     fetched = client.get(f"/api/results/{saved['id']}")
     assert fetched.status_code == 200
     body = fetched.get_json()
@@ -110,12 +111,6 @@ def test_oversized_request_is_rejected(client):
 def test_too_many_symptoms_is_rejected(client):
     res = client.post("/api/predict", json={"symptoms": [f"s{i}" for i in range(config.MAX_SYMPTOMS + 1)]})
     assert res.status_code == 400
-
-
-def test_symptom_vocabulary_endpoint(client):
-    res = client.get("/api/symptoms")
-    assert res.status_code == 200
-    assert {"id": "fever", "label": "Fever"}.items() <= next(s for s in res.get_json() if s["id"] == "fever").items()
 
 
 def test_security_headers_present(client):

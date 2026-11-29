@@ -39,7 +39,7 @@ def generate_records(
     all_symptoms = kb.symptom_ids
     records: list[tuple[list[str], str]] = []
 
-    for condition in kb.conditions:
+    for condition in kb.conditions.values():
         profile = condition.profile
         others = [s for s in all_symptoms if s not in profile]
         for _ in range(samples_per_condition):
@@ -74,7 +74,7 @@ def main() -> None:
     records = generate_records(kb, args.samples_per_condition, args.seed)
     write_csv(records)
     print(f"Wrote {len(records)} records for {len(kb.conditions)} conditions "
-          f"({len(kb.symptoms)} symptoms) to {config.DATASET_PATH}")
+          f"({len(kb.labels)} symptoms) to {config.DATASET_PATH}")
 
 
 if __name__ == "__main__":

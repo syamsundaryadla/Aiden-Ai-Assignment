@@ -72,9 +72,9 @@ created automatically and git-ignored.
 
 | # | Requirement | Where it lives | How to see it |
 |---|---|---|---|
-| Must | Symptom form, validation of at least one symptom | `templates/index.html`, `static/js/symptom-input.js`, `app/symptoms.py` | Click **Check symptoms** with the box empty. Shows **"Please enter at least one symptom"**. Checked in the browser *and* on the server (HTTP 400). |
+| Must | Symptom form, validation of at least one symptom | `templates/index.html`, `static/js/symptom-form.js`, `app/symptoms.py` | Click **Check symptoms** with the box empty. Shows **"Please enter at least one symptom"**. Checked in the browser *and* on the server (HTTP 400). |
 | Must | ML model on a mock dataset returns conditions with confidence | `data/conditions.json`, `ml/generate_dataset.py`, `ml/train.py`, `app/predictor.py` | Enter `fever, cough, loss of smell`. Shows conditions with % confidence. |
-| Should | Results page with at least 3 conditions and scores, plus a save option | `templates/results.html`, `app/routes.py`, `app/storage.py` | Always shows the **top 5**. **Save results** stores them and redirects to a shareable `/results/<id>` page, with **Copy link** and **Download JSON**. |
+| Should | Results page with at least 3 conditions and scores, plus a save option | `templates/results.html`, `app/routes.py`, `app/storage.py` | Always shows the **top 5**. **Save results** stores them and redirects to a shareable `/results/<id>` page with a **Download JSON** button. |
 | Should | Graceful handling when no prediction can be made | `app/errors.py`, `app/predictor.py`, `app/services.py` | Enter `asdfgh`. Shows **"Unable to predict conditions at this time"**. The same message appears if the model file is missing or the model crashes. |
 | Could | README with run steps, model overview, input/output examples | this file | — |
 
@@ -82,9 +82,8 @@ created automatically and git-ignored.
 
 ## Using the app
 
-1. Type a symptom and press **Enter** or a comma. It becomes a chip. You can also
-   pick one from the autocomplete list, or click a **Common** quick-add button.
-   Typos and everyday wording work: `feverr`, `tummy ache`, `throwing up`,
+1. Type your symptoms separated by commas, or click the **Common** quick-add
+   buttons. Typos and everyday wording work: `feverr`, `tummy ache`, `throwing up`,
    `can't sleep`.
 2. Click **Check symptoms**.
 3. The results page shows:
@@ -93,11 +92,11 @@ created automatically and git-ignored.
    - a note when the model isn't confident (top score below 40%);
    - a prominent warning if you reported a red-flag symptom (chest pain,
      shortness of breath).
-4. Click **Save results** to get a permanent link you can bookmark or share with a
+4. Click **Save results** to get a permanent page you can bookmark or share with a
    doctor, or download the result as JSON.
 
-The form also works with JavaScript turned off. It then acts as a plain
-comma-separated text field.
+The form also works with JavaScript turned off: the server performs the same
+validation.
 
 ---
 
@@ -208,8 +207,8 @@ healthtrack-ai/
 │   ├── knowledge.py        # loads + validates conditions.json
 │   ├── errors.py           # ValidationError / PredictionError + exact messages
 │   ├── templates/          # Jinja2 (auto-escaped)
-│   └── static/             # CSS, progressive-enhancement JS
-└── tests/                  # 55 pytest tests
+│   └── static/             # CSS + a small JS file (instant validation, quick-add)
+└── tests/                  # 54 pytest tests
 ```
 
 **Request flow**
@@ -219,7 +218,7 @@ form / JSON ─▶ routes.py ─▶ services.predict_conditions()
                                ├─ symptoms.parse_symptom_input()  → ValidationError (400)
                                ├─ symptoms.match_symptoms()        → none recognised → PredictionError (422)
                                └─ predictor.predict()              → model missing/crash → PredictionError (503)
-                           ◀─ PredictionResult ─▶ results.html or JSON
+                           ◀─ result dict ─▶ results.html or JSON
 ```
 
 ---
@@ -231,7 +230,6 @@ fail in exactly the same way.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/api/symptoms` | Symptom vocabulary (id, label, synonyms) |
 | `POST` | `/api/predict` | `{"symptoms": [...]}` → predictions |
 | `POST` | `/api/results` | `{"symptoms": [...]}` → saves and returns `{id, url, ...}` (201) |
 | `GET` | `/api/results/<id>` | A saved result |
@@ -298,8 +296,8 @@ details are leaked.
 
 - **Flask + server-rendered pages, with JS as an enhancement.** The core flow
   (form → results → save) is plain HTML forms, so it works without JavaScript and
-  is easy to test with Flask's test client. JS adds chips, autocomplete and
-  instant validation. I chose not to use a SPA framework: it would have doubled
+  is easy to test with Flask's test client. A small JS file only adds instant
+  validation and quick-add buttons. I chose not to use a SPA framework: it would have doubled
   the surface area for a 6-hour build.
 - **One service function for pages and API.** `services.predict_conditions()`
   holds all validation and error logic, and `routes.py` only translates results
@@ -330,8 +328,8 @@ details are leaked.
 
 - Input limits: at most 20 symptoms of 60 characters each; request bodies are
   capped at 16 KB (`413` beyond that); type checks on JSON input.
-- Output escaping: Jinja auto-escaping on the server; `textContent` (never
-  `innerHTML`) in JS. A test checks that `<script>` input is escaped.
+- Output escaping: Jinja auto-escaping on the server; JS only sets `textContent`.
+  A test checks that `<script>` input is escaped.
 - Headers: a strict `Content-Security-Policy` (no inline scripts or styles at
   all), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
   `Referrer-Policy: no-referrer`.
@@ -347,7 +345,7 @@ details are leaked.
 ## Testing
 
 ```bash
-python -m pytest        # 55 tests, ~6 s
+python -m pytest        # 54 tests, ~5 s
 ```
 
 | File | Covers |
@@ -387,7 +385,9 @@ model that raises at prediction time (`BrokenModel` stub).
 - drafting the mock knowledge base (`conditions.json`: symptom profiles, synonyms
   and probabilities) and the dataset generator;
 - writing the training/evaluation script and the model comparison;
-- writing the web layer (routes, templates, CSS, JS chip input);
+- writing the web layer (routes, templates, CSS, JS);
+- simplifying the codebase after the first version (removing unused endpoints,
+  the chip-input widget and duplicated error handling);
 - writing the pytest suite;
 - drafting this README.
 
