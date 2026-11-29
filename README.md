@@ -171,8 +171,7 @@ form → routes.py → services.py → check input → match symptoms → model 
 **Tool used:** Claude Code (AI coding assistant) in VS Code.
 
 **How I worked:** I planned the architecture and design decisions, then used
-Claude Code to generate the code (the app, dataset generator, training script,
-tests and README draft). After that I checked the outputs myself.
+Claude Code to generate the code (the app, dataset generator, training script). After that I checked the outputs myself.
 
 **What I verified:**
 1. **Model metrics:** ran the training and checked accuracy and accuracy@3.
