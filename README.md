@@ -380,26 +380,74 @@ model that raises at prediction time (`BrokenModel` stub).
 
 ## AI usage
 
-**Tool used:** Claude Code (Anthropic's AI coding assistant, Claude Opus model), run in VS Code.
+**Tool used:** Claude Code (Anthropic's AI coding assistant), in VS Code.
 
-**What it touched.** I used it as a pair-programmer across the whole project:
+### How I worked
 
-- scaffolding the project structure and the Flask app factory;
-- drafting the mock knowledge base (`conditions.json`: symptom profiles, synonyms
-  and probabilities) and the dataset generator;
-- writing the training/evaluation script and the model comparison;
-- writing the web layer (routes, templates, CSS, JS);
-- simplifying the codebase after the first version (removing unused endpoints,
-  the chip-input widget and duplicated error handling);
-- writing the pytest suite;
-- drafting this README.
+I planned the architecture and design decisions, then used Claude Code to
+generate the code. I then verified the outputs myself, checking the model's
+metrics, its predictions and every error path.
 
-**What I verified or changed afterwards.**
-<!-- TODO (Syam): replace these bullets with what YOU actually checked/changed, in your own words. Examples of things worth checking:
-- Ran the app locally and tried each requirement by hand (empty form, gibberish input, save + reload the link)
-- Ran `python -m pytest` and read through the tests to confirm they assert the exact required messages
-- Reviewed conditions.json for medically implausible symptom profiles and adjusted ...
-- Re-ran `python -m ml.train` and checked the metrics match the README
-- Questioned/changed a design choice (e.g. fuzzy-match cutoff, top-k, model choice) ...
--->
-- _TODO_
+**Architecture and decisions:**
+- a layered Flask app: routes → one service function → symptom matching → model wrapper;
+- a mock knowledge base that both generates the dataset and drives symptom matching;
+- comparing several models and choosing one by its metrics;
+- the top 5 conditions always shown;
+- clear error handling for bad input and for model failures.
+
+**Generated with Claude Code:**
+- the Flask app, templates, CSS and JavaScript;
+- the knowledge base and the dataset generator;
+- the training and evaluation script;
+- the pytest suite;
+- the first draft of this README;
+- a later clean-up pass that removed unused code and files.
+
+### What I verified
+
+**1. Model accuracy and accuracy@3.** I ran `python -m ml.train` and checked the
+metrics in `models/metrics.json`.
+- Accuracy: whether the top prediction is correct.
+- Accuracy@3: whether the true condition appears in the top 3.
+
+**2. Comparison of the three models.** I compared logistic regression, random
+forest and Naive Bayes using 5-fold cross-validation:
+
+| Model | Accuracy | Accuracy@3 | Log loss |
+|---|---|---|---|
+| Logistic regression | 0.932 | 0.986 | 0.225 |
+| Random forest | 0.924 | 0.982 | 0.447 |
+| **Naive Bayes (selected)** | **0.938** | **0.989** | **0.178** |
+
+I selected **Naive Bayes** as the main model. It had the best accuracy and
+accuracy@3, and the lowest log loss, which means its confidence scores are the
+most reliable. On the held-out test set it scored **0.937 accuracy and 0.992
+accuracy@3**.
+
+**3. Outputs for different inputs.** I tested the app with no symptoms and with
+1, 2 and 3 symptoms, and checked that the predictions made sense:
+
+| Input | Result |
+|---|---|
+| *(empty)* | "Please enter at least one symptom" (HTTP 400) |
+| 1 symptom: `headache` | Tension Headache 86%, Migraine 7%, Ear Infection 4% |
+| 2 symptoms: `painful urination, frequent urination` | Urinary Tract Infection 99.8% |
+| 3 symptoms: `sneezing, itchy eyes, watery eyes` | Seasonal Allergies 99.9% |
+| 3 symptoms: `fever, cough, chest pain` | Pneumonia 98.6%, plus the urgent-care warning |
+
+Every valid input returned at least 3 conditions with confidence scores, sorted
+from highest to lowest.
+
+**4. Error handling.**
+- **No prediction possible:** symptoms the app doesn't recognise (e.g. `asdfgh`)
+  show "Unable to predict conditions at this time" instead of an empty page.
+- **Model fails to load:** I removed the model file and restarted the app. It
+  still started, and predictions showed "Unable to predict conditions at this
+  time" (HTTP 503) instead of crashing.
+- **Model errors during prediction:** a test replaces the model with one that
+  raises an error. The user sees the same message, and no internal error details
+  are exposed.
+
+**5. Automated tests.** I ran `python -m pytest`, and all 54 tests pass. They
+cover the cases above, saving and reloading results, input limits and HTML
+escaping.
